@@ -5700,5 +5700,37 @@ html[data-theme="octo"] .wiz.cw .wf{flex-wrap:wrap;gap:6px}
 html[data-theme="octo"] .wiz.cw .wf .wbtn{white-space:nowrap!important;width:auto!important;min-width:max-content!important;margin-left:0!important;padding:8px 16px!important}
 html[data-theme="octo"] .srct.CUSTOM{border-color:#266d5a;color:#266d5a}
 </style>
-</body>
+<style id="gfs-css">/* sheet view mode: the status screen without form controls (html.gfv); the top bar becomes an Esc menu while a character is open */
+html.gfc .top{position:fixed!important;left:0;right:0;top:0;z-index:70;transform:translateY(-105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+html.gfc.gf-top .top{transform:none}
+html.gfv #app :is(input[type=number],input[type=text],textarea){pointer-events:none;border-color:transparent!important;background:none!important;box-shadow:none!important;border-image:none!important}
+html.gfv #app :is(input,textarea)::placeholder{color:transparent!important}
+html.gfv #app .fs{pointer-events:none;background:none!important;border-color:transparent!important;border-image:none!important;box-shadow:none!important}
+html.gfv #app .fs>i,html.gfv #app .fs::after{display:none!important}
+html.gfv #app :is([data-act=res],[data-act=full],[data-act=fp],[data-act=up-full],[data-sheet-action],.meta-art-controls,.mxr){display:none!important}
+html.gfv #app label:has(>input[type=checkbox]:not(:checked)){display:none!important}
+html.gfv #app label:has(>input[type=checkbox]:checked)>input{display:none}
+#gfs-edit{position:fixed;right:22px;top:46px;z-index:69;display:flex;flex-direction:column;align-items:flex-end;background:none;border:0;color:#f3eee2;cursor:pointer;font:900 22px/1 "Bodoni Moda","Cinzel",serif;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#gfs-edit small{font:700 11px var(--krd,sans-serif);letter-spacing:.08em;opacity:.8;margin-top:3px}
+#gfs-edit:hover b{color:#ff4a52}
+html.gfc.gf-top #gfs-edit{top:calc(var(--toph,60px) + 46px)}
+html[data-theme="ff"] #gfs-edit{font-family:var(--ffk)}html[data-theme="octo"] #gfs-edit{font-family:"Cinzel",serif;color:#f4e6c4}
+</style><script id="gfs-js">/* ================= game feel (sheet): the open character reads like a game status screen */
+// view mode (default): dropdowns, number steppers, empty inputs, unticked conditions and upload buttons are hidden so the page reads as
+// a status screen; E (or the EDIT chip) switches to edit mode and back. Esc slides the old top bar down as a menu. fu.gfv='0' keeps edit mode.
+const GFS={edit:localStorage.getItem('fu.gfv')==='0',
+  sync(){const open=!!cur&&!document.querySelector('#app .wiz,#app .wizard');const h=document.documentElement;
+    h.classList.toggle('gfc',open);h.classList.toggle('gfv',open&&!this.edit);if(!open)h.classList.remove('gf-top');
+    let b=document.getElementById('gfs-edit');if(!open){b?.remove();return}
+    if(!b){b=document.createElement('button');b.id='gfs-edit';b.onclick=()=>this.toggle();document.body.append(b)}
+    b.innerHTML=this.edit?'<b>DONE</b><small>E · 편집 끝내기</small>':'<b>EDIT</b><small>E · 편집</small>'},
+  toggle(){this.edit=!this.edit;localStorage.setItem('fu.gfv',this.edit?'0':'1');this.sync()},
+  key(e){if(document.getElementById('title'))return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    if(!document.documentElement.classList.contains('gfc')||document.querySelector('.modal,#modal>*'))return;
+    if(e.key==='e'||e.key==='E'||e.key==='ㄷ'){e.preventDefault();this.toggle()}
+    else if(e.key==='Escape'){e.preventDefault();document.documentElement.classList.toggle('gf-top')}}};
+{const r0=render;render=function(){const v=r0.apply(this,arguments);GFS.sync();return v}}
+addEventListener('keydown',e=>GFS.key(e));GFS.sync();
+/* ================= end game feel (sheet) */
+</script><!--/gfs--></body>
 </html>
