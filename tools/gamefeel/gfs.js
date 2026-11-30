@@ -12,6 +12,18 @@ const GFS={edit:localStorage.getItem('fu.gfv')==='0',
     if(!document.documentElement.classList.contains('gfc')||document.querySelector('.modal,#modal>*'))return;
     if(e.key==='e'||e.key==='E'||e.key==='ㄷ'){e.preventDefault();this.toggle()}
     else if(e.key==='Escape'){e.preventDefault();document.documentElement.classList.toggle('gf-top')}}};
-{const r0=render;render=function(){const v=r0.apply(this,arguments);GFS.sync();return v}}
+// list + description window (FF / Octopath style): in view mode equipment slots and spells show only their name line;
+// the full text of the row under the pointer (or the one clicked) appears in a description window at the bottom right
+const DESC={pin:null,
+  rows:'#app .slotc,#app .spc',
+  show(r){const h=document.documentElement;if(!h.classList.contains('gfv')||!r)return;
+    let d=document.getElementById('gfs-desc');if(!d){d=document.createElement('div');d.id='gfs-desc';d.className='panel';document.body.append(d)}
+    document.querySelectorAll('#app .gfs-on').forEach(x=>x.classList.remove('gfs-on'));r.classList.add('gfs-on');
+    const c=r.cloneNode(true);c.classList.remove('gfs-on');c.removeAttribute('style');c.querySelectorAll('button,select,details,.fs,input,textarea,label').forEach(x=>x.remove());
+    d.replaceChildren(c)},
+  clear(){document.getElementById('gfs-desc')?.remove();this.pin=null}};
+document.addEventListener('mouseover',e=>{const r=e.target.closest(DESC.rows);if(r)DESC.show(r);else if(DESC.pin?.isConnected&&e.target.closest('#app'))DESC.show(DESC.pin)});
+document.addEventListener('click',e=>{const r=e.target.closest(DESC.rows);if(r&&!e.target.closest('button,select,input,textarea,a')){DESC.pin=r;DESC.show(r)}});
+{const r0=render;render=function(){const v=r0.apply(this,arguments);GFS.sync();DESC.clear();return v}}
 addEventListener('keydown',e=>GFS.key(e));GFS.sync();
 /* ================= end game feel (sheet) */

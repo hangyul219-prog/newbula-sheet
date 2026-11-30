@@ -5719,6 +5719,21 @@ html[data-theme="ff"] #gfs-edit{font-family:var(--ffk)}html[data-theme="octo"] #
 html.gfv #app details.man,html.gfv #app [data-act^=add]{display:none!important}
 html.gfv #app select:has(>option:checked[value=""])+.fs{display:none!important}
 html.gfv #app label:has(>input[value=""]:not([type=checkbox])),html.gfv #app label:has(>textarea:empty){display:none!important}
+/* list + description window: rows keep only their name line in view mode, the full text shows in #gfs-desc */
+html.gfv #app .spc>:not(.t),html.gfv #app .slotc .spec,html.gfv #app [data-act=delsp]{display:none!important}
+html.gfv #app :is(.spc,.slotc){cursor:pointer}
+#gfs-desc{position:fixed;right:2.5%;top:33%;width:min(480px,30vw);max-height:38vh;overflow:auto;z-index:40;padding:16px 20px;animation:gfsdesc .18s ease-out}
+html:not(.gfv) #gfs-desc{display:none}
+#gfs-desc>*{margin:0!important;transform:none!important;animation:none!important;box-shadow:none!important}
+@keyframes gfsdesc{from{opacity:0;transform:translateY(8px)}}
+#gfs-desc>*{background:none!important;border:0!important;border-image:none!important;padding:0!important;clip-path:none!important;color:inherit!important}
+#gfs-desc>* *{opacity:1!important}
+#gfs-desc>*::before,#gfs-desc>*::after{display:none!important}
+#gfs-desc :is(p,.d,.meta,.spec){color:inherit!important;margin-top:8px!important;line-height:1.6;font-size:14px}
+html[data-theme="metaphor"] #gfs-desc:not(#_){background:rgba(10,16,18,.99)!important;border:0!important;border-top:3px solid #e0303a!important;color:#f3eee2;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+html[data-theme="metaphor"] #gfs-desc .t b{font:900 22px "Bodoni Moda","Nanum Myeongjo",serif}
+html[data-theme="octo"] #gfs-desc:not(#_){background:rgba(10,9,8,.9)!important;border:0!important;border-top:1px solid rgba(230,214,170,.6)!important;border-bottom:1px solid rgba(230,214,170,.6)!important;color:#f4ead2}
+#gfs-desc :not(.tag):not(.tag *){color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important}
 </style><script id="gfs-js">/* ================= game feel (sheet): the open character reads like a game status screen */
 // view mode (default): dropdowns, number steppers, empty inputs, unticked conditions and upload buttons are hidden so the page reads as
 // a status screen; E (or the EDIT chip) switches to edit mode and back. Esc slides the old top bar down as a menu. fu.gfv='0' keeps edit mode.
@@ -5733,7 +5748,19 @@ const GFS={edit:localStorage.getItem('fu.gfv')==='0',
     if(!document.documentElement.classList.contains('gfc')||document.querySelector('.modal,#modal>*'))return;
     if(e.key==='e'||e.key==='E'||e.key==='ㄷ'){e.preventDefault();this.toggle()}
     else if(e.key==='Escape'){e.preventDefault();document.documentElement.classList.toggle('gf-top')}}};
-{const r0=render;render=function(){const v=r0.apply(this,arguments);GFS.sync();return v}}
+// list + description window (FF / Octopath style): in view mode equipment slots and spells show only their name line;
+// the full text of the row under the pointer (or the one clicked) appears in a description window at the bottom right
+const DESC={pin:null,
+  rows:'#app .slotc,#app .spc',
+  show(r){const h=document.documentElement;if(!h.classList.contains('gfv')||!r)return;
+    let d=document.getElementById('gfs-desc');if(!d){d=document.createElement('div');d.id='gfs-desc';d.className='panel';document.body.append(d)}
+    document.querySelectorAll('#app .gfs-on').forEach(x=>x.classList.remove('gfs-on'));r.classList.add('gfs-on');
+    const c=r.cloneNode(true);c.classList.remove('gfs-on');c.removeAttribute('style');c.querySelectorAll('button,select,details,.fs,input,textarea,label').forEach(x=>x.remove());
+    d.replaceChildren(c)},
+  clear(){document.getElementById('gfs-desc')?.remove();this.pin=null}};
+document.addEventListener('mouseover',e=>{const r=e.target.closest(DESC.rows);if(r)DESC.show(r);else if(DESC.pin?.isConnected&&e.target.closest('#app'))DESC.show(DESC.pin)});
+document.addEventListener('click',e=>{const r=e.target.closest(DESC.rows);if(r&&!e.target.closest('button,select,input,textarea,a')){DESC.pin=r;DESC.show(r)}});
+{const r0=render;render=function(){const v=r0.apply(this,arguments);GFS.sync();DESC.clear();return v}}
 addEventListener('keydown',e=>GFS.key(e));GFS.sync();
 /* ================= end game feel (sheet) */
 </script><!--/gfs--></body>
