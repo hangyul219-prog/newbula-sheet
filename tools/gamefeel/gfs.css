@@ -1,0 +1,15 @@
+/* sheet view mode: the status screen without form controls (html.gfv); the top bar becomes an Esc menu while a character is open */
+html.gfc .top{position:fixed!important;left:0;right:0;top:0;z-index:70;transform:translateY(-105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+html.gfc.gf-top .top{transform:none}
+html.gfv #app :is(input[type=number],input[type=text],textarea){pointer-events:none;border-color:transparent!important;background:none!important;box-shadow:none!important;border-image:none!important}
+html.gfv #app :is(input,textarea)::placeholder{color:transparent!important}
+html.gfv #app .fs{pointer-events:none;background:none!important;border-color:transparent!important;border-image:none!important;box-shadow:none!important}
+html.gfv #app .fs>i,html.gfv #app .fs::after{display:none!important}
+html.gfv #app :is([data-act=res],[data-act=full],[data-act=fp],[data-act=up-full],[data-sheet-action],.meta-art-controls,.mxr){display:none!important}
+html.gfv #app label:has(>input[type=checkbox]:not(:checked)){display:none!important}
+html.gfv #app label:has(>input[type=checkbox]:checked)>input{display:none}
+#gfs-edit{position:fixed;right:22px;top:46px;z-index:69;display:flex;flex-direction:column;align-items:flex-end;background:none;border:0;color:#f3eee2;cursor:pointer;font:900 22px/1 "Bodoni Moda","Cinzel",serif;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#gfs-edit small{font:700 11px var(--krd,sans-serif);letter-spacing:.08em;opacity:.8;margin-top:3px}
+#gfs-edit:hover b{color:#ff4a52}
+html.gfc.gf-top #gfs-edit{top:calc(var(--toph,60px) + 46px)}
+html[data-theme="ff"] #gfs-edit{font-family:var(--ffk)}html[data-theme="octo"] #gfs-edit{font-family:"Cinzel",serif;color:#f4e6c4}
