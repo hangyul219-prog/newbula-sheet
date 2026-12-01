@@ -1,11 +1,11 @@
 /* sheet view mode: the status screen without form controls (html.gfv); the top bar becomes an Esc menu while a character is open */
-html.gfc .top{position:fixed!important;left:0;right:0;top:0;z-index:70;transform:translateY(-105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 30px rgba(0,0,0,.5)}
-html.gfc.gf-top .top{transform:none}
+html.gfc .top{position:fixed!important;left:0;right:0;top:0;z-index:70;transform:translateY(-105%);visibility:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .25s;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+html.gfc:is(.gf-top,.gfs-tut) .top{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 html.gfv #app :is(input[type=number],input[type=text],input:not([type]),textarea){pointer-events:none;border-color:transparent!important;background:none!important;box-shadow:none!important;border-image:none!important}
 html.gfv #app :is(input,textarea)::placeholder{color:transparent!important}
 html.gfv #app .fs{pointer-events:none;background:none!important;border-color:transparent!important;border-image:none!important;box-shadow:none!important}
 html.gfv #app .fs>i,html.gfv #app .fs::after{display:none!important}
-html.gfv #app :is([data-act=res],[data-act=full],[data-act=fp],[data-act=up-full],[data-sheet-action],.meta-art-controls,.mxr){display:none!important}
+html.gfv #app :is([data-act=up-full],[data-sheet-action],.meta-art-controls,.mxr){display:none!important}
 html.gfv #app label:has(>input[type=checkbox]:not(:checked)){display:none!important}
 html.gfv #app label:has(>input[type=checkbox]:checked)>input{display:none}
 #gfs-edit{position:fixed;right:22px;top:46px;z-index:69;display:flex;flex-direction:column;align-items:flex-end;background:none;border:0;color:#f3eee2;cursor:pointer;font:900 22px/1 "Bodoni Moda","Cinzel",serif;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
@@ -15,8 +15,8 @@ html.gfc.gf-top #gfs-edit{top:calc(var(--toph,60px) + 46px)}
 html[data-theme="ff"] #gfs-edit{font-family:var(--ffk)}html[data-theme="octo"] #gfs-edit{font-family:"Cinzel",serif;color:#f4e6c4}
 /* view mode also drops the edit-only parts inside the tabs: manual-edit folds, add buttons, unpicked rulebook pickers */
 html.gfv #app details.man,html.gfv #app [data-act^=add]{display:none!important}
-html.gfv #app select:has(>option:checked[value=""])+.fs{display:none!important}
-html.gfv #app label:has(>input[value=""]:not([type=checkbox])),html.gfv #app label:has(>textarea:empty){display:none!important}
+html.gfv #app select:has(>option:checked[value=""])+.fs,html.gfv #app label:has(>select>option:checked[value=""]){display:none!important}
+html.gfv #app label.gfs-empty{display:none!important}
 /* list + description window: rows keep only their name line in view mode, the full text shows in #gfs-desc */
 html.gfv #app .spc>:not(.t),html.gfv #app .slotc .spec,html.gfv #app [data-act=delsp]{display:none!important}
 html.gfv #app :is(.spc,.slotc){cursor:pointer}
@@ -32,3 +32,15 @@ html[data-theme="metaphor"] #gfs-desc:not(#_){background:rgba(10,16,18,.99)!impo
 html[data-theme="metaphor"] #gfs-desc .t b{font:900 22px "Bodoni Moda","Nanum Myeongjo",serif}
 html[data-theme="octo"] #gfs-desc:not(#_){background:rgba(10,9,8,.9)!important;border:0!important;border-top:1px solid rgba(230,214,170,.6)!important;border-bottom:1px solid rgba(230,214,170,.6)!important;color:#f4ead2}
 #gfs-desc :not(.tag):not(.tag *){color:inherit!important;-webkit-text-fill-color:currentColor!important;filter:none!important}
+/* play-time fields stay usable in view mode: the custom DL box on the check tab */
+html.gfv #app #rdl{pointer-events:auto!important;border-bottom:1px solid currentColor!important}
+/* 3: the EDIT/MENU marks never float over popups */
+body:has(.modal,#modal>*,#tut) :is(#gfs-edit,#gfs-menu){display:none!important}
+/* 1: a tappable MENU mark (phones have no Esc) */
+#gfs-menu{position:fixed;right:22px;top:8px;z-index:69;background:none;border:0;color:#f3eee2;cursor:pointer;font:900 18px/1 "Bodoni Moda","Cinzel",serif;letter-spacing:.06em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#gfs-menu small{font:700 10px var(--krd,sans-serif);opacity:.8;margin-left:4px}
+html.gfc.gf-top #gfs-menu{top:calc(var(--toph,60px) + 8px)}
+html[data-theme="ff"] #gfs-menu{font-family:var(--ffk)}html[data-theme="octo"] #gfs-menu{font-family:"Cinzel",serif;color:#f4e6c4}
+/* 2: when there is no free column beside the list the selected row opens in place instead of a floating window */
+html.gfv #app .gfs-open:is(.spc,.slotc)>*,html.gfv #app .gfs-open.slotc .spec{display:revert!important}
+html.gfv #app .gfs-open :is(button,select,details,.fs,input,textarea,label){display:none!important}
