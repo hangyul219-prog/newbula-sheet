@@ -5799,11 +5799,7 @@ addEventListener('keydown',e=>GFS.key(e),true);GFS.sync();GFS.syncLabels();
 // popups and the tutorial can open without a re-render
 setInterval(()=>GFS.sync(),500);
 /* ================= end game feel (sheet) */
-</script><!--/gfs--><style id="mob-css">/* portrait: the tool is landscape only */
-#mob-rot{display:none}
-@media (orientation:portrait){html.mob #mob-rot{display:flex;position:fixed;inset:0;z-index:2147483600;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#07080c;color:#efe9dc;font:700 22px/1.4 var(--ffk,sans-serif);text-align:center}
- html.mob #mob-rot small{font-size:14px;font-weight:400;opacity:.7}}
-html.mob{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</script><!--/gfs--><style id="mob-css">html.mob{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.mob body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 /* keyboard-only hints make no sense on a phone */
 html.mob .gf-keys,html.mob #gf-act small{display:none}
@@ -5827,9 +5823,13 @@ html.mob #mob-hud:not([data-tab=stage]) [data-mob=say]{display:none}
 html.mob.gf #drawer:not(.hide){top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;background:rgba(6,7,10,.95)!important;z-index:72;padding:0 4%}
 html.mob.mob-kb #drawer:not(.hide){bottom:var(--kb)!important}
 html.mob.mob-log #mob-hud,html.mob.mob-log #gf-feed,html.mob.mob-log #gf-act{display:none!important}
+/* phones: the line row is just speaker · text · send (expression / emotion / effect pickers stay on PC; their last choice still applies) */
+html.mob #sctl>.say .spxg,html.mob #sctl>.say #spxw,html.mob #sctl>.say #emow,html.mob #sctl>.say .txhint{display:none!important}
+html.mob #view.saying #sctl>.say{flex-wrap:nowrap;align-items:center;gap:8px}
+/* keyboard up: that row sits on the keyboard, the current line's dialogue box right above it — nothing else between */
 html.mob.mob-kb #sctl>.say{position:fixed!important;left:0!important;width:100%!important;top:auto!important;bottom:var(--kb)!important;z-index:70}
-html.mob.mob-kb #sctl>.say .txhint{display:none}
-html.mob.mob-kb #stage.saying #stagein .dlg{bottom:calc(var(--kb) + var(--stinh,56px))}
+html.mob #view.saying #sctl>.say #line{flex:1 1 0;min-width:0;width:auto!important}
+html.mob.mob-kb #sctl>:not(.say),html.mob.mob-kb #sctl:before{visibility:hidden}
 html.mob.mob-kb #gf-feed{bottom:calc(var(--kb) + 8px)}
 html.mob.mob-kb #mob-hud,html.mob.mob-kb #gf-act{display:none}
 /* quick chat chips above the chat input */
@@ -5847,9 +5847,8 @@ const MOB={H0:640,
     return matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches})(),
   ios:/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   init(){if(!this.on)return;const r=document.documentElement;r.classList.add('mob');
-    const rot=document.createElement('div');rot.id='mob-rot';rot.innerHTML='<b>가로로 돌려 주세요</b><small>이 화면은 가로 모드 전용이에요</small>';document.body.append(rot);
     this.vp();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>this.vp(),150)});
-    // first touch: full screen + landscape lock (Android; iPhone has neither, the rotate notice covers it)
+    // first touch: full screen (Android; iPhone has none). Portrait keeps working as before: no rotate lock, device-width layout
     addEventListener('pointerdown',()=>this.full(),{capture:true,once:true});
     document.addEventListener('fullscreenchange',()=>{const m=document.querySelector('meta[name=viewport]');if(m)m.content='';setTimeout(()=>this.vp(),50)});// re-assert the scale after the switch
     const v=window.visualViewport;if(v){v.addEventListener('resize',()=>this.kb());v.addEventListener('scroll',()=>this.kb())}
@@ -5857,16 +5856,22 @@ const MOB={H0:640,
     if(typeof GF!=='undefined'&&GF.on)this.hud()},
   // the page is laid out H0 css px tall on every phone; the width follows the screen's shape (wider phones see more of the sides)
   vp(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const land=innerWidth>=innerHeight;
-    const c=land?`width=${Math.round(this.H0*innerWidth/innerHeight)},user-scalable=no,interactive-widget=overlays-content`:'width=device-width,initial-scale=1,interactive-widget=overlays-content';
+    const c=land?`width=${Math.round(this.H0*innerWidth/innerHeight)},user-scalable=no,interactive-widget=overlays-content`:'width=device-width,initial-scale=1';// portrait: exactly the original page
     if(m.content!==c)m.content=c},
   full(){if(this.ios||localStorage.getItem('fu.mobfs')==='0'||document.fullscreenElement||!document.documentElement.requestFullscreen)return;
-    document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})},
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},
   typing(){const a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName))},
   // soft keyboard: it overlays the page (interactive-widget) and --kb is its height, so the input row can sit right on top of it
   kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)),r=document.documentElement,on=k>60&&this.typing();
-    r.style.setProperty('--kb',k+'px');if(on===r.classList.contains('mob-kb'))return;r.classList.toggle('mob-kb',on);
+    r.style.setProperty('--kb',k+'px');this.dlgFit(on);if(on===r.classList.contains('mob-kb'))return;r.classList.toggle('mob-kb',on);
+    clearInterval(this.dt);if(on)this.dt=setInterval(()=>this.dlgFit(r.classList.contains('mob-kb')),300);// a new line redraws the box
     if(on){const lg=document.querySelector('#drawer #log');if(lg)lg.scrollTop=lg.scrollHeight;
       const a=document.activeElement,b=a.getBoundingClientRect();if(!a.closest('#drawer,#sctl')&&b.bottom>v.offsetTop+v.height)a.scrollIntoView({block:'center'})}},
+  // stage line open + keyboard up: lift the current dialogue box to sit right on the line row (each theme positions it differently, so measure, then `translate`)
+  dlgFit(on){const d=document.querySelector('#stagein .dlg');if(!d)return;const sy=document.querySelector('#sctl>.say');
+    if(!on||!sy||!byId('view')?.classList.contains('saying')){if(d.style.translate)d.style.translate='';return}
+    const cur=parseFloat((d.style.translate||'0 0').split(' ')[1])||0,b=d.getBoundingClientRect().bottom-cur,top=sy.getBoundingClientRect().top;
+    const t=Math.round(top-4-b)+'px';if(d.style.translate!=='0px '+t)d.style.translate='0px '+t},
   // players' game screen: what Esc / Enter / Tab do on a PC, as buttons
   hud(){const h=document.createElement('div');h.id='mob-hud';
     h.innerHTML=`<button class="tbtn" data-mob="menu"><b>MENU</b><small>메뉴</small></button><button class="tbtn" data-mob="say"><b>TALK</b><small>대사</small></button><button class="tbtn" data-mob="chat"><b>CHAT</b><small>잡담</small></button><button class="tbtn" data-gf="dock"><b>PARTY</b><small>내 캐릭터</small></button>`;
