@@ -2994,11 +2994,11 @@ const ASSETS={keys:['fu.chars','fu.play','fu.audio'],pending:new Map(),uploads:n
  schedule(){this.publish();clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),700)},
  remoteIds(data){const ids=new Set();for(const k of this.keys)this.refs(NET.unflat(k,NET.rflat(data?.k?.[NET.rk(k)])),ids);this.effects(NET.unflat('fu.fx',NET.rflat(data?.k?.[NET.rk('fu.fx')])),ids);return ids},
  async flush(){if(this.running||this.busy){this.schedule();return}this.publish();this.running=true;
-  try{for(const k of Object.keys(localStorage))if(k.startsWith(this.prefix)){const e=LS.get(k,null);if(e?.id)this.pending.set(k,e)}
+  try{for(const k of Object.keys(localStorage))if(k.startsWith(this.prefix)){const e=LS.get(k,null);if(e?.id)this.pending.set(k,e)}const used=this.all();
    for(const[key,e]of [...this.pending]){
     if(this.busy)break;
     if(!localStorage.getItem(key)){this.pending.delete(key);continue}
-    const id=e.id;if(this.saved().has(id)&&e.room===NET.room){this.pending.delete(key);localStorage.removeItem(key);continue}if(this.all().has(id)||this.leased(id))continue;
+    const id=e.id;if(this.saved().has(id)&&e.room===NET.room){this.pending.delete(key);localStorage.removeItem(key);continue}if(used.has(id)||this.leased(id))continue;
     try{await this.uploads.get(id);if(this.all().has(id)||this.leased(id))continue;
      if(e.room){if(!NET.on||!NET.db||!NET.live)continue;
       if(!await NET.cleanupMedia(id,e.room))continue;
@@ -3181,7 +3181,8 @@ IMG.url=function(id){if(!id)return Promise.resolve('');if(IMG.cache.has(id))retu
  const generation=mediaGeneration(id),pending=MEDIA_URL.call(this,id).then(u=>{if(generation!==mediaGeneration(id)&&!ASSETS.all().has(id)){ASSETS.evict(id);return ''}if(!u)MEDIA_MISSING.set(id,Date.now()+10000);else MEDIA_MISSING.delete(id);return u}).finally(()=>MEDIA_PENDING.delete(id));MEDIA_PENDING.set(id,pending);return pending;
 };
 NET.getImg=async function(id){if(!this.on||!this.live)return null;const generation=mediaGeneration(id);try{const u=(await this.ref('img/'+this.safe(id)).get()).val();if(!u||generation!==mediaGeneration(id))return null;const b=await(await fetch(u)).blob();if(generation!==mediaGeneration(id))return null;await IMG.put(b,id,true);if(generation!==mediaGeneration(id)&&!ASSETS.all().has(id)){await IMG.del(id,true);return null}return b}catch{return null}};
-NET.syncImgs=async function(){if(!this.on)return;const room=this.room,idx=(await this.ref('imgidx').get()).val()||{};for(const id of ASSETS.saved())if(this.on&&room===this.room&&!idx[this.safe(id)]){const blob=await IMG.blob(id);if(blob)await this.putImg(id,blob)}};
+NET.syncImgs=async function(){if(!this.on)return;const room=this.room,idx=(await this.ref('imgidx').get()).val()||{};for(const id of ASSETS.saved())if(this.on&&room===this.room&&!idx[this.safe(id)]){const blob=await IMG.blob(id);if(blob)await this.putImg(id,blob)}
+ if(localStorage.getItem('fu.role')!=='pl'&&this.on&&room===this.room){const used=ASSETS.all();for(const k of Object.keys(idx))if(!used.has(k))ASSETS.candidate(k,room)}};// GM: orphans another browser never cleaned
 
 addEventListener('storage',e=>{if(e.key==='fu.room'&&(e.newValue||'')!==NET.room)NET.join(e.newValue||'')});
 document.addEventListener('click',e=>{if(e.target.closest('#netbtn'))NET.ask()});
