@@ -3,6 +3,7 @@
 import json, os, pathlib, sys
 from playwright.sync_api import sync_playwright
 D = pathlib.Path(__file__).parent; TH = sys.argv[1] if len(sys.argv) > 1 else 'octo'; W, H = map(int, (sys.argv[2] if len(sys.argv) > 2 else '1440x810').split('x')); U = (D.parent / 'index.html').as_uri(); R = []
+COVER = "()=>{const a=document.querySelector('.sx-art')?.getBoundingClientRect();if(!a?.width)return [];return [...document.querySelectorAll('.sx-win,.sx-nav,.sx-heroes>*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>a.left+1&&r.left<a.right-1&&r.bottom>a.top+1&&r.top<a.bottom-1}).map(e=>e.className)}"
 def ok(lab, c, v=''): R.append(bool(c)); print('OK  ' if c else 'FAIL', lab, '' if c else json.dumps(v, ensure_ascii=False)[:400])
 with sync_playwright() as p:
     b = p.chromium.launch(**({} if os.environ.get('SX_CHROMIUM') else {'channel': 'msedge'})); pg = b.new_context(viewport={'width': W, 'height': H}).new_page(); errs = []; native = []
@@ -27,6 +28,7 @@ with sync_playwright() as p:
     for t in ('ov', 'roll', 'cls', 'eq', 'sp', 'bd', 'img', 'memo'):
         pg.locator(f'.sx-nav [data-tab="{t}"]').click(); w(450); v = E("""()=>{const q=[...document.querySelectorAll('.sx *')].filter(e=>e.childElementCount===0&&(e.textContent||'').trim()&&e.getBoundingClientRect().width).filter(e=>{const r=e.getBoundingClientRect();let p=e.parentElement,sc=false;while(p){if(/auto|scroll|hidden/.test(getComputedStyle(p).overflowX+getComputedStyle(p).overflowY)&&!p.matches('#app>.sx'))sc=true;p=p.parentElement}return !sc&&!e.closest('.sx-word')&&(r.right>innerWidth+1||r.left<-1||(innerWidth>innerHeight&&r.bottom>innerHeight+1))}).map(e=>e.textContent.trim().slice(0,20));return [document.querySelector('.sx')?.dataset.page,q]}""")
         ok(f'page {t}: drawn, nothing off the screen', v[0] == t and not v[1], v)
+        if W > H: c = E(COVER); ok(f'page {t}: no window over the hero', not c, c)
     # ---- equipment: preview = result
     pg.locator('.sx-nav [data-tab="eq"]').click(); w(200)
     bad = E("""()=>{const out=[];for(const sl of['main','off','armor','shield','acc'])for(const x of SX.cands(C(),sl).filter(x=>!x.no&&x.n!==(C().equip[sl]?.name||'')).slice(0,14)){const keep=JSON.stringify(C()),t=SX.tryOn(sl,x.n);if(JSON.stringify(C())!==keep){out.push(['preview changed the hero',sl,x.n]);continue}SX.feed(sl,x.n);const a=JSON.stringify(SX.nums(C()));if(a!==JSON.stringify(t.v)||!SX.sim&&(C().equip[sl]?.name||'')!==x.n&&x.n!=='방어구 없음')out.push([sl,x.n,a,JSON.stringify(t.v)]);CH[cur]=JSON.parse(keep)}save(1);render();return out}""")
@@ -54,6 +56,6 @@ with sync_playwright() as p:
     miss = E("""async()=>{const out=[];for(const ch of TUT_CH){if(ch.need&&!ch.need())continue;for(const s of ch.steps){if(!s.sel)continue;s.go?.();await new Promise(r=>setTimeout(r,60));let t=null;try{t=typeof s.sel==='function'?s.sel():document.querySelector(s.sel)}catch(e){}if(!t||!t.getBoundingClientRect().width)out.push(ch.n+' / '+s.t);if(!cur){cur=Object.keys(CH)[0];render()}}}SX.menu(false);return out}""")
     ok('every guide step points at something', not miss, miss)
     # ---- lobby
-    E("()=>SX.pick('lobby')"); w(300); ok('back to the hero screen', pg.locator('.sx-heroes .sx-h.on').is_visible()); pg.click('.sx-card [data-act="delc"]'); pg.click('.sx-ask [data-q="1"]'); w(300); ok('a hero is deleted after our question', E("()=>Object.keys(CH).length") == 0)
+    E("()=>SX.pick('lobby')"); w(300); ok('back to the hero screen', pg.locator('.sx-heroes .sx-h.on').is_visible()); c = E(COVER) if W > H else []; ok('hero select: no window over the hero', not c, c); pg.click('.sx-card [data-act="delc"]'); pg.click('.sx-ask [data-q="1"]'); w(300); ok('a hero is deleted after our question', E("()=>Object.keys(CH).length") == 0)
     ok('the browser never asked anything itself', not native, native); ok('no page errors', not errs, errs[:4]); b.close()
 print(sum(R), '/', len(R)); sys.exit(0 if all(R) else 1)
