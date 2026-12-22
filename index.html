@@ -6427,6 +6427,28 @@ html[data-theme="octo"] .sx-win{background:rgba(8,8,11,.90)!important}
 }
 html[data-theme="octo"] :is(.sx-r.on,.sx-h.on) :is(small,em i){color:#dfe3ff!important}html[data-theme="metaphor"] .sx-ca .sx-r{padding-inline:calc(12*var(--u))!important;gap:calc(6*var(--u))!important}
 @media (orientation:landscape){html[data-theme="ff"] .sx-card:not(.none)>.sx-nums{grid-row:1/3!important;border-top:0!important}html[data-theme="ff"] .sx-card:not(.none)>.sx-ad{grid-row:3!important}html[data-theme="ff"] .sx-card:not(.none)>.sx-cl{grid-row:3/5!important}html[data-theme="ff"] .sx-card:not(.none)>.sx-foot{grid-row:4!important}html[data-theme="ff"] .sx-card:not(.none){grid-template-rows:max-content max-content max-content 1fr!important}}
+.sx-sts i{font-style:normal!important}
+@media (orientation:landscape){
+.sx-who{z-index:5!important}
+.sx-who .sx-idn{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.sx-who .sx-cl:has(>:nth-child(4)),.sx-card .sx-cl:has(>:nth-child(4)){display:grid!important;grid-template-columns:repeat(3,max-content)!important;gap:calc(5*var(--u)) calc(20*var(--u))!important}
+.sx-who .sx-cl:has(>:nth-child(4))>*,.sx-card .sx-cl:has(>:nth-child(4))>*{width:auto!important;gap:calc(7*var(--u))!important;padding:0!important}
+.sx-who .sx-cl:has(>:nth-child(4)) b,.sx-card .sx-cl:has(>:nth-child(4)) b{display:none!important}
+html[data-theme="octo"] .sx-who .sx-cl:has(>:nth-child(4)){display:flex!important;flex-wrap:nowrap!important}
+.sx-who .sx-sts{gap:calc(4*var(--u))!important}.sx .sx-who .sx-sts button{padding:calc(3*var(--u)) calc(7*var(--u))!important}.sx-who .sx-sts:has(>:nth-child(3)) i:not(.gi){display:none!important}
+.sx-who:has(.sx-sts) .sx-dl{display:none!important}
+html[data-theme="ff"] .sx-who:has(.sx-sts,.sx-warn) .sx-dl{display:none!important}
+html[data-theme="octo"] .sx-who:has(.sx-warn) .sx-idn{display:none!important}html[data-theme="octo"] .sx-who .sx-sts .gi{width:calc(18*var(--u))!important;height:calc(18*var(--u))!important;font-size:calc(18*var(--u))!important}html[data-theme="octo"] .sx .sx-who .sx-sts button{padding:calc(1*var(--u)) calc(6*var(--u))!important}html[data-theme="octo"] .sx-who .sx-warn{font-size:calc(16*var(--u))!important;line-height:1.3!important}
+html[data-theme="metaphor"] .sx-who:has(.sx-sts) .sx-warn{display:none!important}
+.sx-who .sx-adj{position:fixed!important;z-index:20!important;width:calc(300*var(--u))!important;padding:calc(16*var(--u)) calc(18*var(--u))!important;background:rgba(8,9,16,.97)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:0 calc(14*var(--u)) calc(40*var(--u)) rgba(0,0,0,.6)!important}
+.sx-fp>small{white-space:nowrap!important}.sx-fp>span{min-width:0!important;gap:calc(2*var(--u))!important}.sx-fp:has(i:nth-child(5)) i{width:calc(8*var(--u))!important;height:calc(8*var(--u))!important}html[data-theme="ff"] .sx-fp>button{flex:none!important}.sx-who .sx-adj label{white-space:nowrap!important}.sx .sx-who .sx-adj label input{width:calc(64*var(--u))!important}html[data-theme="ff"] .sx-who .sx-adj{background:var(--ffw-fill)!important;width:calc(252*var(--u))!important;padding:calc(14*var(--u)) calc(12*var(--u))!important;right:calc(100vw - var(--rx) - 252*var(--u))!important;bottom:calc(24*var(--u))!important}
+html[data-theme="octo"] .sx-who .sx-adj{left:calc(566*var(--u))!important;top:calc(236*var(--u))!important}
+html[data-theme="metaphor"] .sx-who .sx-adj{left:calc(44*var(--u))!important;top:calc(500*var(--u))!important}
+}
+@media (max-height:680px) and (orientation:landscape){html[data-theme="octo"] .sx-who .sx-adj{top:calc(176*var(--u))!important}html[data-theme="metaphor"] .sx-who .sx-adj{top:auto!important;bottom:calc(114*var(--u))!important}.sx-who .sx-cl:has(>:nth-child(4)){grid-template-columns:repeat(4,max-content)!important;gap:calc(3*var(--u)) calc(14*var(--u))!important}html[data-theme="octo"] .sx-who:has(.sx-sts) .sx-cl .sx-emb{width:calc(20*var(--u))!important;height:calc(20*var(--u))!important}html[data-theme="octo"] .sx-who:has(.sx-sts) .sx-warn{display:none!important}}
+.sx-g>b{pointer-events:none!important}
+@media (orientation:landscape){html[data-theme="ff"] .sx-card:not(.none)>:is(h2,.sx-idn){overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}html[data-theme="metaphor"] .sx-card>h2,html[data-theme="octo"] .sx-card>h2{font-size:calc(38*var(--u))!important;overflow-wrap:anywhere!important}}
+@media (max-height:680px) and (orientation:landscape){html[data-theme="octo"] .sx-who .sx-cl,html[data-theme="octo"] .sx-who .sx-cl:has(>:nth-child(4)){grid-column:1!important;grid-row:2!important;gap:calc(2*var(--u)) calc(12*var(--u))!important}}
 }
 @keyframes sxup{from{opacity:0;translate:0 16px}}
 @keyframes sxwin{from{clip-path:inset(48% 0)}to{clip-path:inset(-10px)}}
@@ -6668,10 +6690,10 @@ const SX={edit:false,s:{cls:0,eq:'main',eqn:null,sp:0,img:'main',lob:0,learn:'',
     const g=(k,lab,v,m)=>`<button class="sx-g ${k}${k==='hp'&&cri?' cri':''}${this.pop===k?' open':''}" ${this.act('pop',k)} title="눌러서 조정"><small>${lab}</small><b>${v}<em class="${mxCls(c,k)}">/${m}</em></b><span class="bar"><s style="width:${pct(v,m)}%"></s>${k==='hp'?`<u style="left:${pct(d.crisis,m)}%"></u>`:''}</span></button>${this.pop===k?`<div class="sx-adj"><button class="sx-b" data-act="res" data-k="${k}" data-s="-1">깎기</button><input id="adj-${k}" type="number" min="0" inputmode="numeric" placeholder="1" aria-label="${lab} 조정량"><button class="sx-b" data-act="res" data-k="${k}" data-s="1">채우기</button><button class="sx-b" data-act="full" data-k="${k}">가득</button>${k==='ip'?'':`<label>최대치 고치기 ${mxMax(c,k,m)}</label>`}</div>`:''}`;
     const sts=Object.entries(STATUS).filter(([k])=>c.status?.[k]);
     return`<section class="sx-who sx-win"><div class="sx-n"><b>${esc(c.name||'이름 없음')}</b><span><small>Lv</small>${+c.level||0}</span></div>
-      <p class="sx-idn">${esc(c.identity||'정체성을 아직 정하지 않았어요')}</p>
-      <div class="sx-cl">${c.classes.map((k,i)=>`<button ${this.act('cls',i)}>${this.emb(k.name)}<b>${esc(k.name)}</b><small>${this.clv(k)}</small></button>`).join('')||'<span class="sx-dim">클래스 없음</span>'}</div>
+      <p class="sx-idn" title="${esc(c.identity||'')}">${esc(c.identity||'정체성을 아직 정하지 않았어요')}</p>
+      <div class="sx-cl">${c.classes.map((k,i)=>`<button ${this.act('cls',i)} title="${esc(k.name)} Lv ${this.clv(k)}">${this.emb(k.name)}<b>${esc(k.name)}</b><small>${this.clv(k)}</small></button>`).join('')||'<span class="sx-dim">클래스 없음</span>'}</div>
       <div class="sx-gs">${g('hp','HP',c.hp,d.maxHp)}${g('mp','MP',c.mp,d.maxMp)}${g('ip','IP',c.ip,d.maxIp)}</div>
-      ${c.hp===0?'<p class="sx-warn">전투 불능</p>':cri?'<p class="sx-warn">위기</p>':''}${sts.length?`<div class="sx-sts">${sts.map(([k,[n]])=>`<button data-act="cstat" data-k="${k}" title="눌러서 해제">${gi(k)}${n}</button>`).join('')}</div>`:''}
+      ${c.hp===0?'<p class="sx-warn">전투 불능</p>':cri?'<p class="sx-warn">위기</p>':''}${sts.length?`<div class="sx-sts">${sts.map(([k,[n]])=>`<button data-act="cstat" data-k="${k}" title="${n} — 눌러서 해제" aria-label="${n} 해제">${gi(k)}<i>${n}</i></button>`).join('')}</div>`:''}
       <dl class="sx-dl">${[['테마',c.theme],['출신',c.origin],['기벽',quirkOf(c.quirk)?.n]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
      <section class="sx-purse sx-win"><div class="sx-gil"><small>소지금</small><b>${(+c.zenit||0).toLocaleString()}<em>제니트</em></b></div>
       <div class="sx-xp${c.exp>=10?' full':''}"><small>EXP</small><span class="bar"><s style="width:${pct(Math.min(c.exp,10),10)}%"></s></span><b>${+c.exp||0}<em>/10</em></b>${c.exp>=10?'<button class="sx-b go" data-act="levelup">레벨업</button>':''}</div>

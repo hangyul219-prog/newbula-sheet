@@ -206,3 +206,27 @@ html[data-theme="octo"] .sx-win{background:rgba(8,8,11,.90)}
 }
 html[data-theme="octo"] :is(.sx-r.on,.sx-h.on) :is(small,em i){color:#dfe3ff}html[data-theme="metaphor"] .sx-ca .sx-r{padding-inline:12u;gap:6u}
 @media (orientation:landscape){html[data-theme="ff"] .sx-card:not(.none)>.sx-nums{grid-row:1/3;border-top:0}html[data-theme="ff"] .sx-card:not(.none)>.sx-ad{grid-row:3}html[data-theme="ff"] .sx-card:not(.none)>.sx-cl{grid-row:3/5}html[data-theme="ff"] .sx-card:not(.none)>.sx-foot{grid-row:4}html[data-theme="ff"] .sx-card:not(.none){grid-template-rows:max-content max-content max-content 1fr}}
+
+/* crowded heroes: four or more classes become emblem + level, statuses become icons, and the adjust box floats instead of pushing things out */
+.sx-sts i{font-style:normal}
+@media (orientation:landscape){
+.sx-who{z-index:5}
+.sx-who .sx-idn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-who .sx-cl:has(>:nth-child(4)),.sx-card .sx-cl:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(3,max-content);gap:5u 20u}
+.sx-who .sx-cl:has(>:nth-child(4))>*,.sx-card .sx-cl:has(>:nth-child(4))>*{width:auto;gap:7u;padding:0}
+.sx-who .sx-cl:has(>:nth-child(4)) b,.sx-card .sx-cl:has(>:nth-child(4)) b{display:none}
+html[data-theme="octo"] .sx-who .sx-cl:has(>:nth-child(4)){display:flex;flex-wrap:nowrap}
+.sx-who .sx-sts{gap:4u}.sx .sx-who .sx-sts button{padding:3u 7u}.sx-who .sx-sts:has(>:nth-child(3)) i:not(.gi){display:none}
+.sx-who:has(.sx-sts) .sx-dl{display:none}
+html[data-theme="ff"] .sx-who:has(.sx-sts,.sx-warn) .sx-dl{display:none}
+html[data-theme="octo"] .sx-who:has(.sx-warn) .sx-idn{display:none}html[data-theme="octo"] .sx-who .sx-sts .gi{width:18u;height:18u;font-size:18u}html[data-theme="octo"] .sx .sx-who .sx-sts button{padding:1u 6u}html[data-theme="octo"] .sx-who .sx-warn{font-size:16u;line-height:1.3}
+html[data-theme="metaphor"] .sx-who:has(.sx-sts) .sx-warn{display:none}
+.sx-who .sx-adj{position:fixed;z-index:20;width:300u;padding:16u 18u;background:rgba(8,9,16,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 14u 40u rgba(0,0,0,.6)}
+.sx-fp>small{white-space:nowrap}.sx-fp>span{min-width:0;gap:2u}.sx-fp:has(i:nth-child(5)) i{width:8u;height:8u}html[data-theme="ff"] .sx-fp>button{flex:none}.sx-who .sx-adj label{white-space:nowrap}.sx .sx-who .sx-adj label input{width:64u}html[data-theme="ff"] .sx-who .sx-adj{background:var(--ffw-fill);width:252u;padding:14u 12u;right:calc(100vw - var(--rx) - 252*var(--u));bottom:24u}
+html[data-theme="octo"] .sx-who .sx-adj{left:566u;top:236u}
+html[data-theme="metaphor"] .sx-who .sx-adj{left:44u;top:500u}
+}
+@media (max-height:680px) and (orientation:landscape){html[data-theme="octo"] .sx-who .sx-adj{top:176u}html[data-theme="metaphor"] .sx-who .sx-adj{top:auto;bottom:114u}.sx-who .sx-cl:has(>:nth-child(4)){grid-template-columns:repeat(4,max-content);gap:3u 14u}html[data-theme="octo"] .sx-who:has(.sx-sts) .sx-cl .sx-emb{width:20u;height:20u}html[data-theme="octo"] .sx-who:has(.sx-sts) .sx-warn{display:none}}
+.sx-g>b{pointer-events:none}
+@media (orientation:landscape){html[data-theme="ff"] .sx-card:not(.none)>:is(h2,.sx-idn){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}html[data-theme="metaphor"] .sx-card>h2,html[data-theme="octo"] .sx-card>h2{font-size:38u;overflow-wrap:anywhere}}
+@media (max-height:680px) and (orientation:landscape){html[data-theme="octo"] .sx-who .sx-cl,html[data-theme="octo"] .sx-who .sx-cl:has(>:nth-child(4)){grid-column:1;grid-row:2;gap:2u 12u}}
