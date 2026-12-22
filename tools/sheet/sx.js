@@ -22,7 +22,8 @@ const SX={edit:false,s:{cls:0,eq:'main',eqn:null,sp:0,img:'main',lob:0,learn:'',
       <div class="sx-cl">${c.classes.map((k,i)=>`<button ${this.act('cls',i)}>${this.emb(k.name)}<b>${esc(k.name)}</b><small>${this.clv(k)}</small></button>`).join('')||'<span class="sx-dim">클래스 없음</span>'}</div>
       <div class="sx-gs">${g('hp','HP',c.hp,d.maxHp)}${g('mp','MP',c.mp,d.maxMp)}${g('ip','IP',c.ip,d.maxIp)}</div>
       ${c.hp===0?'<p class="sx-warn">전투 불능</p>':cri?'<p class="sx-warn">위기</p>':''}${sts.length?`<div class="sx-sts">${sts.map(([k,[n]])=>`<button data-act="cstat" data-k="${k}" title="눌러서 해제">${gi(k)}${n}</button>`).join('')}</div>`:''}
-      <dl class="sx-dl">${[['테마',c.theme],['출신',c.origin],['기벽',quirkOf(c.quirk)?.n],['소지금',`${(+c.zenit||0).toLocaleString()} 제니트`]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+      <dl class="sx-dl">${[['테마',c.theme],['출신',c.origin],['기벽',quirkOf(c.quirk)?.n]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
+     <section class="sx-purse sx-win"><div class="sx-gil"><small>소지금</small><b>${(+c.zenit||0).toLocaleString()}<em>제니트</em></b></div>
       <div class="sx-xp${c.exp>=10?' full':''}"><small>EXP</small><span class="bar"><s style="width:${pct(Math.min(c.exp,10),10)}%"></s></span><b>${+c.exp||0}<em>/10</em></b>${c.exp>=10?'<button class="sx-b go" data-act="levelup">레벨업</button>':''}</div>
       <div class="sx-fp"><small>파뷸라 포인트</small><button data-act="fp" data-v="-1" aria-label="FP 줄이기">−</button><span>${Array.from({length:Math.min(c.fp,6)},()=>'<i></i>').join('')}<b>${+c.fp||0}</b></span><button data-act="fp" data-v="1" aria-label="FP 늘리기">+</button></div></section>`},
   nav(){return`<nav class="sx-nav" aria-label="시트 메뉴">${TABS.map(([k,n,e,ic])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${gi(ic)}<b>${k==='ov'?'상태':n}</b><small>${e}</small></button>`).join('')}</nav>`},
@@ -33,7 +34,7 @@ const SX={edit:false,s:{cls:0,eq:'main',eqn:null,sp:0,img:'main',lob:0,learn:'',
     const bg=app.querySelector('.sx-bg');
     app.innerHTML=`<div class="sx pg-${k}${this.edit?' ed':''}${same?'':' in'}" data-page="${k}"><div class="sx-word" aria-hidden="true">${({ov:'STATUS',roll:'CHECK',cls:'CLASS',eq:'EQUIP',sp:'MAGIC',bd:'BONDS',img:'GALLERY',memo:'NOTES'})[k]}</div>
       <div class="sx-art">${art?`<img data-img="${esc(art)}" alt="">`:this.emb(c.classes[0]?.name,'big')}</div>
-      <header class="sx-top"><h1>${name}</h1><small>${T[2]}</small><span class="sx-sp"></span><button class="sx-k" ${this.act('edit')}><kbd>E</kbd>${this.edit?'편집 끝내기':'편집'}</button><button class="sx-k" ${this.act('menu')}><kbd>Esc</kbd>메뉴</button></header>
+      <header class="sx-top"><h1>${name}</h1><small>${T[2]}</small><span class="sx-sp"></span></header><div class="sx-keys"><button class="sx-k" ${this.act('edit')}><kbd>E</kbd>${this.edit?'편집 끝내기':'편집'}</button><button class="sx-k" ${this.act('menu')}><kbd>Esc</kbd>메뉴</button></div>
       ${this.who(c,d)}${this.nav()}<main class="sx-main">${body}</main><footer class="sx-help" aria-live="polite">${this.edit?'값을 직접 고치는 중이에요. 다 고치면 E를 누르세요.':this.HELP[k]}</footer></div>`;
     if(bg)app.firstElementChild.prepend(bg);else app.firstElementChild.insertAdjacentHTML('afterbegin',this.back());
     this.key=key;if(same){const n=app.querySelector('.sx-main .sx-sc,.sx-main .sx-leg');app.querySelectorAll('.sx-leg details').forEach((x,i)=>{if(open[i])x.open=true});if(n)n.scrollTop=y;for(const[q,t]of keep){const e=app.querySelector(`[data-keep="${q}"]`);if(e)e.scrollTop=t}}
@@ -108,7 +109,7 @@ const SX={edit:false,s:{cls:0,eq:'main',eqn:null,sp:0,img:'main',lob:0,learn:'',
   p_bd(c){const IC={존경:'adm',열등감:'adm',충성:'loy',불신:'loy',애정:'aff',증오:'aff'};
     return`<div class="sx-bd">${c.bonds.map((b,i)=>{const o=this.who2(b.to)||{name:b.to||'?'},n=bondStr(b);return`<article class="sx-win sx-bond s${n}">${this.face(o,'xl')}<div class="bt"><input data-b="bonds.${i}.to" value="${esc(b.to)}" placeholder="누구와의 유대인가요?" aria-label="유대 대상"><div class="hearts" title="유대 강도 ${n}">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}<small>강도 ${n}</small></div></div>
       <div class="emo">${Object.entries(BONDS).map(([k,[a,z]])=>`<div>${[a,z].map((v,j)=>`<button class="${b[k]===v?'on':''}${j?' neg':''}" ${this.act('emo',v,` data-i="${i}" data-k="${k}"`)}>${gi(v)}${v}</button>`).join('')}</div>`).join('')}</div><button class="rm" data-act="delbond" data-i="${i}" aria-label="유대 지우기">✕</button></article>`}).join('')}
-      ${c.bonds.length<6?`<button class="sx-win sx-bond add" data-act="addbond"><span>+</span><b>새로운 유대</b><small>${c.bonds.length} / 6</small></button>`:''}</div>`},
+      ${c.bonds.length<6?`<button class="sx-win sx-bond add" data-act="addbond"><span>+</span><b>새로운 유대</b><small>${c.bonds.length} / 6</small></button>`:''}${'<div class="sx-win sx-bond void" aria-hidden="true"></div>'.repeat(Math.max(0,5-c.bonds.length))}</div>`},
 
   /* ---------- 이미지 ---------- */
   p_img(c){const G=[['main','기본 그림'],['mo','전투 모션'],['spr','전투 모습'],['std','스탠딩 표정']],g=this.s.img,m=c.motions||{};
@@ -125,7 +126,7 @@ const SX={edit:false,s:{cls:0,eq:'main',eqn:null,sp:0,img:'main',lob:0,learn:'',
   /* ---------- 캐릭터 선택 ---------- */
   lobby(ids,all){const n=ids.length;this.s.lob=clamp(this.s.lob,0,Math.max(0,n-1));const x=CH[ids[this.s.lob]],d=x&&(fixRes(x),derive(x)),art=this.art(x),app=$('#app'),bg=app.querySelector('.sx-bg'),key='lobby|'+(x?.id||''),same=key===this.key,list=app.querySelector('.sx-heroes'),y=list?list.scrollTop:0;
     app.innerHTML=`<div class="sx lob${this.key.startsWith('lobby')?'':' in'}${same?'':' sw'}"><div class="sx-word" aria-hidden="true">HEROES</div><div class="sx-art">${x?(art?`<img data-img="${esc(art)}" alt="">`:this.emb(x.classes[0]?.name,'big')):''}</div>
-      <header class="sx-top"><h1>${n?'캐릭터 선택':'새로운 이야기'}</h1><small>${n?'CHOOSE YOUR HERO':'A NEW TALE'}</small><span class="sx-sp"></span><button class="sx-k" ${this.act('menu')}><kbd>Esc</kbd>메뉴</button></header>
+      <header class="sx-top"><h1>${n?'캐릭터 선택':'새로운 이야기'}</h1><small>${n?'CHOOSE YOUR HERO':'A NEW TALE'}</small><span class="sx-sp"></span></header><div class="sx-keys"><button class="sx-k" ${this.act('menu')}><kbd>Esc</kbd>메뉴</button></div>
       <div class="sx-heroes" role="listbox">${ids.map((id,i)=>{const h=CH[id];return`<button class="sx-h${i===this.s.lob?' on':''}" ${this.act('hero',i)} role="option" aria-selected="${i===this.s.lob}">${this.face(h)}<b>${esc(h.name||'이름 없음')}</b><small>${esc(h.classes.map(k=>k.name).join(' · ')||'클래스 없음')}${all&&h.owner?` <i>${esc(h.owner)}</i>`:''}</small><em><i>Lv</i>${+h.level||0}</em></button>`}).join('')}
        <button class="sx-h new" data-act="wizard"><span class="sx-face">+</span><b>새 캐릭터 만들기</b><small>룰북 순서대로 함께 만들어요</small></button></div>
       ${x?`<section class="sx-win sx-card"><p class="sx-idn">${esc(x.identity||'')}</p><h2>${esc(x.name||'이름 없음')}</h2><div class="sx-cl">${x.classes.map(k=>`<span>${this.emb(k.name)}<b>${esc(k.name)}</b><small>${this.clv(k)}</small></span>`).join('')}</div>

@@ -390,3 +390,4 @@ html[data-theme="metaphor"] .sx-n{margin:-18u -10u 0 -12u}html[data-theme="metap
 @keyframes sxglow{50%{filter:brightness(1.35)}}
 @keyframes sxfade{from{opacity:0}}
 @keyframes sxpop{from{opacity:0;scale:.92}}
+@keyframes sxturn{to{rotate:360deg}}
