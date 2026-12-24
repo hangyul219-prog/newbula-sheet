@@ -3536,12 +3536,16 @@ function heroDialog(cid,name,onDone,gear){
         if(targets.length!==1||targets[0].pc)return fail('병사 등급 적 1명을 고르세요.');const t=targets[0].o;
         if((+t.rank||0)!==0||!(t.status?.shaken||t.hp<=Math.floor(t.maxHp/2)))return fail('동요 또는 위기 상태인 병사 등급 적에게만 사용할 수 있어요.');mp=20+Math.floor((+t.lv||0)/2);
       }
+      if(p.combat?.fld?.some(x=>x.k==='mp2x'))mp*=2;
+      const brain=(actor.efx||[]).find(x=>x.k==='brain');if(n==='두뇌 방출'&&!((+brain?.v||0)>=4))return fail('두뇌 시계가 네 칸 모두 차 있어야 해요.');
       if((+actor.mp||0)<mp||(+actor.fp||0)<fp||hp>0&&(+actor.hp||0)<=hp)return fail('HP·MP·FP가 부족해요. HP 비용으로 쓰러질 수 없어요.');
+      if(n==='두뇌 방출')brain.v=0;const amt=(t,k,v)=>v&&typeof autoHealAmt==='function'?autoHealAmt(actor,t,v,k):v;
       actor.mp-=mp;if(hp)actor.hp-=hp;if(fp)actor.fp-=fp;
       for(const t of targets){const o=t.o,d=t.pc?derive(o):o,maxHp=t.pc?d.maxHp:o.maxHp,maxMp=t.pc?d.maxMp:o.maxMp;
         if(n==='무장을 푸는 화술'){o.hp=0;o.withdrawn=true;continue;}
-        if(n==='희망'){o.hp=Math.floor(maxHp/2);o.heroHopeScene=p.combat?.sceneId||'legacy';continue;}
+        if(n==='희망'){if(p.combat?.fld?.some(x=>x.k==='noheal'))return fail('지금은 아무도 체력을 회복할 수 없어요 (왕의 성채).');o.hp=Math.floor(maxHp/2);o.heroHopeScene=p.combat?.sceneId||'legacy';continue;}
         if(n==='백지화'||n==='쪽잠'||el.querySelector('#hero-clear')?.checked)o.status={};
+        if(n==='백지화')o.efx=(o.efx||[]).filter(x=>!(x.spell&&x.end!=='turn'));
         if(n==='쪽잠')o.heroNap=true;
         if(dmg){const ty=n==='화산'?'화염':n==='두뇌 방출'?'물리':el.querySelector('#hero-type')?.value||'물리';
           const extra=!gear&&['혜성','화산'].includes(n)?heroDamage(actor,'spell')+gearBonus(actor,'spell'):!gear&&n==='두뇌 방출'?heroDamage(actor,'other'):0;
@@ -3549,7 +3553,7 @@ function heroDialog(cid,name,onDone,gear){
           o.hp=clamp((+o.hp||0)+(r.a==='ab'?r.n:-r.n),0,Math.max(maxHp,+o.hp||0));if(r.n>0&&r.a!=='ab')o.heroNap=false;
         }
         const cap=hasHero(actor,'능숙한 처방')?1.5:1;
-        if(heal)o.hp=clamp((+o.hp||0)+heal,0,Math.max(+o.hp||0,Math.floor(maxHp*cap)));if(mpr)o.mp=clamp((+o.mp||0)+mpr,0,Math.max(+o.mp||0,Math.floor(maxMp*cap)));
+        const hl=amt(t,'hp',heal),ml=amt(t,'mp',mpr);if(hl)o.hp=clamp((+o.hp||0)+hl,0,Math.max(+o.hp||0,Math.floor(maxHp*cap)));if(ml)o.mp=clamp((+o.mp||0)+ml,0,Math.max(+o.mp||0,Math.floor(maxMp*cap)));
         const st=el.querySelector('#hero-status')?.value;if(st&&!(t.pc&&gearImmune(o,st))&&!(t.pc&&hasHero(o,'성벽')&&fightRound()===1)){o.status=o.status||{};o.status[st]=true;}
       }
       apply.disabled=true;
@@ -3584,6 +3588,7 @@ function gearSkill(c,n,v){if(!v)return v;const items=gearItems(c),boosts={'저�
 function gearTargetOptions(c,w,t,kind,count){let o={...w,actorId:c.id};const n=w.name||w.n;
  if(kind==='atk'&&n==='카본 보우')o.vs='dex';
  if(kind==='atk'&&n==='시스모실린더'&&t?.die?.('mig')<curDie(c,'mig'))o.ignoreRes=o.ignoreImm=true;
+ if(kind==='atk'&&/^언쇼/.test(n||'')&&(c.bonds||[]).some(b=>b.to&&b.aff==='애정'&&(typeof pcs==='function'?pcs():[]).concat(typeof P!=='undefined'&&P.combat?.allies||[]).some(x=>x!==c&&x.name===b.to&&x.hp>0)))o.ignoreRes=o.ignoreImm=true;
  if(gearHasName(c,'아이스브레이커')&&['물리','화염'].includes(w.type))o.ignoreRes=true;
  if(gearHasName(c,'한냐 가면')&&t?.o.status?.shaken)o.ignoreRes=true;
  if(kind==='spell'&&gearHasName(c,'부유하는 칼날')&&(+w.mp||0)*(w.perT?count:1)<=20)o.ignoreRes=o.ignoreImm=true;
@@ -3743,7 +3748,8 @@ if(o){
  const species=o.sp||o.species||'';if(species&&s.includes('추가 피해 5')&&gearSpeciesMatch(s.split('에게 추가 피해')[0],species))n+=5;
  if(/증오의 유대를 가진 대상에게/.test(s)&&(c.bonds||[]).some(b=>b.to===o.name&&b.aff==='증오'))n+=5;
 }return n}
-function gearWeapon(w){const s=w.sp||'',m=s.match(/다중\((\d+)\)/);return{...w,multi:m?clamp(+m[1],1,3):1,vs:/마법 방어도를 겨냥/.test(s)?'mdef':'def',ignoreRes:/저항을 무시/.test(s),ignoreImm:/면역을 무시/.test(s),mpDamage:/체력 대신 정신력을 줄인다/.test(s)}}
+const gearCondPierce=w=>/^(부유하는 칼날|시스모실린더|언쇼)/.test(w?.name||w?.n||'');// pierce only under a condition (gearTargetOptions), not on every hit
+function gearWeapon(w){const s=w.sp||'',m=s.match(/다중\((\d+)\)/);return{...w,multi:m?clamp(+m[1],1,3):1,vs:/마법 방어도를 겨냥/.test(s)?'mdef':'def',ignoreRes:/저항을 무시/.test(s)&&!gearCondPierce(w),ignoreImm:/면역을 무시/.test(s)&&!gearCondPierce(w),mpDamage:/체력 대신 정신력을 줄인다/.test(s)}}
 function gearAff(c,type){let a=c.aff?.[type]||'',rs=a==='rs',vu=a==='vu',im=a==='im',ab=a==='ab';
 for(const s of gearTexts(c)){
  for(const m of s.matchAll(/([^.!\n]+?) 피해(?:에|를) (저항|면역|흡수|취약성)/g))if(m[1].includes(type)){
